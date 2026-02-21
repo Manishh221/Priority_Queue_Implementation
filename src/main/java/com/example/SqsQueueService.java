@@ -1,9 +1,8 @@
 package com.example;
 
-import java.util.List;
-
 import com.amazonaws.services.sqs.AmazonSQS;
 import com.amazonaws.services.sqs.AmazonSQSClient;
+import java.util.List;
 
 public class SqsQueueService implements QueueService {
   //

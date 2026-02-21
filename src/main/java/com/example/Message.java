@@ -12,11 +12,11 @@ public class Message {
 
   private String msgBody;
 
-  Message(String msgBody) {
+  public Message(String msgBody) {
     this.msgBody = msgBody;
   }
 
-  Message(String msgBody, String receiptId) {
+  public Message(String msgBody, String receiptId) {
     this.msgBody = msgBody;
     this.receiptId = receiptId;
   }
