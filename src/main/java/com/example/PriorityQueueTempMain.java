@@ -1,5 +1,6 @@
 package com.example;
 
+import com.example.constant.PriorityLevel;
 import com.example.serviceImpl.InMemoryPriorityQueueServiceImpl;
 
 public class PriorityQueueTempMain {
@@ -11,10 +12,10 @@ public class PriorityQueueTempMain {
 
     String queueName = "priorityTest";
 
-    inMemoryPriorityQueueService.push(queueName, "Low Priority 1", 1);
-    inMemoryPriorityQueueService.push(queueName, "High Priority", 5);
-    inMemoryPriorityQueueService.push(queueName, "Medium Priority", 3);
-    inMemoryPriorityQueueService.push(queueName, "Low Priority 2", 1);
+    inMemoryPriorityQueueService.push(queueName, "Low Priority 01", PriorityLevel.LOW.getValue());
+    inMemoryPriorityQueueService.push(queueName, "High Priority", PriorityLevel.MEDIUM.getValue());
+    inMemoryPriorityQueueService.push(queueName, "Medium Priority", PriorityLevel.LOW.getValue());
+    inMemoryPriorityQueueService.push(queueName, "Low Priority 02", PriorityLevel.HIGH.getValue());
 
     System.out.println("Pulling messages in order...");
 
