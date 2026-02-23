@@ -31,14 +31,14 @@ public class InMemoryPriorityQueueServiceImpl implements PriorityQueueService {
   }
 
   @Override
-  public void push(String queueUrl, String msgBody, int priority) {
-    queues.computeIfAbsent(queueUrl, k -> new PriorityBlockingQueue<>());
-    queues.get(queueUrl).add(new PriorityInternalMessage(msgBody, priority));
+  public void push(String queueName, String msgBody, int priority) {
+    queues.computeIfAbsent(queueName, k -> new PriorityBlockingQueue<>());
+    queues.get(queueName).add(new PriorityInternalMessage(msgBody, priority));
   }
 
   @Override
-  public PriorityInternalMessage pull(String queueUrl) {
-    PriorityBlockingQueue<PriorityInternalMessage> queue = queues.get(queueUrl);
+  public PriorityInternalMessage pull(String queueName) {
+    PriorityBlockingQueue<PriorityInternalMessage> queue = queues.get(queueName);
     if (queue == null) return null;
 
     long nowTime = now();
@@ -67,8 +67,8 @@ public class InMemoryPriorityQueueServiceImpl implements PriorityQueueService {
   }
 
   @Override
-  public void delete(String queueUrl, String receiptId) {
-    PriorityBlockingQueue<PriorityInternalMessage> queue = queues.get(queueUrl);
+  public void delete(String queueName, String receiptId) {
+    PriorityBlockingQueue<PriorityInternalMessage> queue = queues.get(queueName);
     if (queue == null) return;
 
     long nowTime = now();

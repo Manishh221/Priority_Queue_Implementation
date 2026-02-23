@@ -12,14 +12,14 @@ public class RedisQueueServiceImpl implements QueueService {
   }
 
   @Override
-  public void push(String queueUrl, String msgBody) {
-    redisHttpClient.callRedisApi("lpush/" + queueUrl, msgBody);
+  public void push(String queueName, String msgBody) {
+    redisHttpClient.callRedisApi("lpush/" + queueName, msgBody);
   }
 
   @Override
-  public Message pull(String queueUrl) {
+  public Message pull(String queueName) {
 
-    String response = redisHttpClient.callRedisApi("rpop/" + queueUrl, null);
+    String response = redisHttpClient.callRedisApi("rpop/" + queueName, null);
 
     if (response == null || response.contains("null")) {
       return null;
@@ -28,9 +28,9 @@ public class RedisQueueServiceImpl implements QueueService {
   }
 
   @Override
-  public void delete(String queueUrl, String receiptId) {}
+  public void delete(String queueName, String receiptId) {}
 
-  public void deleteQueue(String queueUrl) {
-    redisHttpClient.callRedisApi("del/" + queueUrl, null);
+  public void deleteQueue(String queueName) {
+    redisHttpClient.callRedisApi("del/" + queueName, null);
   }
 }
