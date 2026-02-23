@@ -1,70 +1,81 @@
-# 🚀 Redis Message Queue Service
+# Message Queue Service (In-Memory + Redis Implementation)
 
-A lightweight, scalable, and production-ready **Message Queue implementation using Redis**, built with Java.
+A lightweight and extensible **Message Queue System** built in Java.
 
-This project demonstrates how to use Redis as a backend message broker for asynchronous message processing and inter-service communication.
+This project provides two implementations:
 
----
+1.  In-Memory Priority Queue Implementation  
+2.  Redis-Based Distributed Queue Implementation  
 
-## 📌 Project Overview
-
-This application implements a queue-based messaging system where:
-
-- Messages can be **pushed (enqueue)** into a Redis-backed queue.
-- Messages can be **pulled (dequeue)** from the queue.
-- Each queue is identified using a `queueName` (Redis key).
-- Clean architecture principles are followed using interface-based design.
-
-The system is designed to simulate real-world message broker behavior in distributed and microservice-based environments.
+It demonstrates queue design, abstraction, and message broker fundamentals suitable for distributed systems and microservice communication.
 
 ---
 
-## 🏗️ Architecture
+##  Project Overview
+
+This system allows:
+
+- Pushing (enqueue) messages into a queue
+- Pulling (dequeue) messages from a queue
+- Switching between in-memory and Redis implementations
+- Clean interface-based architecture
+
+The goal of this project is to understand queue design, abstraction, and distributed messaging concepts.
+
+---
+
+## Architecture
 
 ```
-MessageQueueService (Interface)
-        ↓
-RedisMessageQueueServiceImpl (Implementation)
-        ↓
-Redis (Backend Data Store)
+                MessageQueueService (Interface)
+                          ↓
+        -----------------------------------------
+        ↓                                       ↓
+InMemoryQueueServiceImpl              RedisMessageQueueServiceImpl
+        ↓                                       ↓
+PriorityBlockingQueue                Redis (List Data Structure)
 ```
 
-### 🔹 Components
+---
 
-#### 1️⃣ MessageQueueService
-Defines the contract for queue operations.
+## In-Memory Queue Implementation
 
-#### 2️⃣ RedisMessageQueueServiceImpl
-Implements queue logic using Redis data structures.
+- Uses `PriorityBlockingQueue`
+- Supports concurrent access
+- Suitable for local development/testing
+- Fast but not distributed
+- Data lost on application restart
 
-#### 3️⃣ Redis
-Acts as the message storage layer using List data structure.
+### Features
+
+- Thread-safe queue
+- Priority-based message ordering
+- Visibility timeout logic (if implemented)
+- No external dependency
+
+---
+
+## Redis Queue Implementation
+
+- Uses Redis as backend message broker
+- Stores queue data using Redis List
+- Suitable for distributed systems
+- Persistent (based on Redis configuration)
 
 ---
 
 ## ⚙️ Core Features
 
-- ✅ Push messages into a queue  
-- ✅ Pull messages from a queue  
-- ✅ Redis-backed message storage  
-- ✅ Clean service-layer abstraction  
-- ✅ Lightweight and high-performance design  
-- ✅ Suitable for microservice communication  
-- ✅ Extensible architecture  
+-  Push messages
+-  Pull messages
+-  Multiple queue support (via queueName)
+-  Interface-based abstraction
+-  Swappable implementations
+-  Concurrent processing support
 
 ---
 
-## 🛠️ Technologies Used
-
-- Java
-- Redis
-- Concurrent Programming Concepts
-- Service-Oriented Architecture
-- Clean Code Principles
-
----
-
-## 📂 Example Interface
+## Example Interface
 
 ```java
 public interface MessageQueueService {
@@ -75,7 +86,29 @@ public interface MessageQueueService {
 
 ---
 
-## 📂 Example Implementation Structure
+##  In-Memory Implementation Example
+
+```java
+public class InMemoryQueueServiceImpl implements MessageQueueService {
+
+    private final Map<String, PriorityBlockingQueue<String>> queues;
+
+    @Override
+    public void push(String queueName, String message) {
+        // Add message to in-memory queue
+    }
+
+    @Override
+    public String pull(String queueName) {
+        // Retrieve message from in-memory queue
+        return null;
+    }
+}
+```
+
+---
+
+## 📂 Redis Implementation Example
 
 ```java
 public class RedisMessageQueueServiceImpl implements MessageQueueService {
@@ -87,87 +120,15 @@ public class RedisMessageQueueServiceImpl implements MessageQueueService {
 
     @Override
     public String pull(String queueName) {
-        // Redis RPOP or BRPOP logic
+        // Redis RPOP logic
         return null;
     }
 }
 ```
-
----
-
-## 💡 How It Works
-
-1. A producer pushes a message into a Redis queue using `queueName`.
-2. The message is stored in Redis List.
-3. A consumer pulls the message from the queue.
-4. The system ensures FIFO behavior (based on Redis operations used).
-
----
-
-## 📦 Redis Commands Used
-
-Depending on implementation:
-
-- `LPUSH`
-- `RPUSH`
-- `LPOP`
-- `RPOP`
-- `BRPOP` (Blocking pop for async consumption)
-
----
-
-## 🎯 Use Cases
-
-- Asynchronous task processing  
-- Notification systems  
-- Background job execution  
-- Event-driven architecture  
-- Microservice communication  
-- Decoupled service design  
-
----
-
-## 📈 Key Learning Outcomes
-
-This project demonstrates:
-
-- Queue implementation using Redis
-- Message broker fundamentals
-- Interface-based service design
-- Distributed system basics
-- Asynchronous processing
-- Clean and maintainable backend architecture
-
----
-
-## 🚀 Future Enhancements
-
-- Add message visibility timeout
-- Implement retry mechanism
-- Add Dead Letter Queue (DLQ)
-- Add message acknowledgment system
-- Add logging and monitoring
-- Docker support for deployment
-- Add unit and integration testing
-
----
-
-## 📖 Why Redis?
-
-Redis is chosen because:
-
-- It is extremely fast (in-memory data store)
-- Supports List data structures ideal for queue implementation
-- Easy integration with Java
-- Lightweight and scalable
-- Suitable for high-throughput systems
-
 ---
 
 ## 🏁 Conclusion
 
-This project showcases the implementation of a Redis-backed message queue system that can be extended for real-world distributed applications, microservice architectures, and asynchronous processing systems.
+This project demonstrates both **local in-memory queue implementation** and **Redis-backed distributed queue implementation**, showcasing a strong understanding of messaging systems and backend architecture principles.
 
-It serves as a strong foundation for understanding message brokers and event-driven backend design.
-
----
+It serves as a foundation for building scalable and distributed message-driven applications.
