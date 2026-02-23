@@ -101,7 +101,7 @@ public class PriorityInternalMessage implements Comparable<PriorityInternalMessa
     }
 
     if (this.priority != other.priority) {
-      return Integer.compare(other.priority, this.priority);
+      return Integer.compare(this.priority, other.priority);
     }
 
     return Long.compare(this.sequenceNumber, other.sequenceNumber);

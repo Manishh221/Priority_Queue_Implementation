@@ -1,9 +1,9 @@
 package com.example.constant;
 
 public enum PriorityLevel {
-  LOW(1),
+  LOW(5),
   MEDIUM(3),
-  HIGH(5);
+  HIGH(1);
 
   private final int value;
 

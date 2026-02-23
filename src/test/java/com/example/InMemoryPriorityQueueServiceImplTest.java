@@ -37,8 +37,8 @@ public class InMemoryPriorityQueueServiceImplTest {
 
   @Test
   void testPriorityOrdering() {
-    service.push("queue1", "low", 1);
-    service.push("queue1", "high", 5);
+    service.push("queue1", "low", 5);
+    service.push("queue1", "high", 1);
 
     PriorityInternalMessage first = service.pull("queue1");
 
@@ -68,7 +68,7 @@ public class InMemoryPriorityQueueServiceImplTest {
     PriorityInternalMessage msg2 = service.pull("queue1");
     assertNull(msg2);
 
-    Thread.sleep(2500);
+    Thread.sleep(10500);
 
     PriorityInternalMessage msg3 = service.pull("queue1");
     assertNotNull(msg3);

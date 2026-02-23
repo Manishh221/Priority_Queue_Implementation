@@ -27,7 +27,7 @@ public class InMemoryPriorityQueueServiceImpl implements PriorityQueueService {
       e.printStackTrace();
     }
 
-    this.visibilityTimeout = Integer.parseInt(confInfo.getProperty("visibilityTimeout", "2"));
+    this.visibilityTimeout = Integer.parseInt(confInfo.getProperty("visibilityTimeout", "10"));
   }
 
   @Override

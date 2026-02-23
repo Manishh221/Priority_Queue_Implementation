@@ -13,12 +13,13 @@ public class PriorityQueueTempMain {
 
     String queueName = "priorityTest";
 
-    inMemoryPriorityQueueService.push(queueName, "Low Priority 01", PriorityLevel.LOW.getValue());
-    inMemoryPriorityQueueService.push(queueName, "High Priority", PriorityLevel.HIGH.getValue());
+    inMemoryPriorityQueueService.push(queueName, "High Priority 01", PriorityLevel.HIGH.getValue());
+    inMemoryPriorityQueueService.push(queueName, "Low Priority", PriorityLevel.LOW.getValue());
     inMemoryPriorityQueueService.push(
-        queueName, "Medium Priority", PriorityLevel.MEDIUM.getValue());
-    inMemoryPriorityQueueService.push(queueName, "Low Priority 02", PriorityLevel.LOW.getValue());
-    inMemoryPriorityQueueService.push(queueName, "Low Priority 03", PriorityLevel.LOW.getValue());
+        queueName, "Medium Priority 01", PriorityLevel.MEDIUM.getValue());
+    inMemoryPriorityQueueService.push(
+        queueName, "Medium Priority 02", PriorityLevel.MEDIUM.getValue());
+    inMemoryPriorityQueueService.push(queueName, "High Priority 02", PriorityLevel.HIGH.getValue());
 
     System.out.println("Pulling messages in order...");
 
