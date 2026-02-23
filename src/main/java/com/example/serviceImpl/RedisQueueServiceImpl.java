@@ -5,8 +5,11 @@ import com.example.QueueService;
 import com.example.httpClient.RedisHttpClient;
 
 public class RedisQueueServiceImpl implements QueueService {
+  private final RedisHttpClient redisHttpClient;
 
-  RedisHttpClient redisHttpClient = new RedisHttpClient();
+  public RedisQueueServiceImpl(RedisHttpClient redisHttpClient) {
+    this.redisHttpClient = redisHttpClient;
+  }
 
   @Override
   public void push(String queueUrl, String msgBody) {
@@ -21,10 +24,13 @@ public class RedisQueueServiceImpl implements QueueService {
     if (response == null || response.contains("null")) {
       return null;
     }
-
     return new Message(response);
   }
 
   @Override
   public void delete(String queueUrl, String receiptId) {}
+
+  public void deleteQueue(String queueUrl) {
+    redisHttpClient.callRedisApi("del/" + queueUrl, null);
+  }
 }

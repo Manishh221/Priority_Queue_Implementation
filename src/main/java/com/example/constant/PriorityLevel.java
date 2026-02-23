@@ -1,19 +1,17 @@
 package com.example.constant;
 
 public enum PriorityLevel {
+  LOW(1),
+  MEDIUM(3),
+  HIGH(5);
 
-    LOW(1),
-    MEDIUM(5),
-    HIGH(10);
+  private final int value;
 
-    private final int value;
+  PriorityLevel(int value) {
+    this.value = value;
+  }
 
-    PriorityLevel(int value) {
-        this.value = value;
-    }
-
-    public int getValue() {
-        return value;
-    }
-
+  public int getValue() {
+    return value;
+  }
 }

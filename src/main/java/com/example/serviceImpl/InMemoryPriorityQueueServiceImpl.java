@@ -1,18 +1,16 @@
 package com.example.serviceImpl;
 
-import com.example.Message;
-import com.example.QueueService;
+import com.example.model.PriorityInternalMessage;
+import com.example.service.PriorityQueueService;
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.Map;
-import java.util.Properties;
-import java.util.UUID;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.PriorityBlockingQueue;
 import java.util.concurrent.TimeUnit;
 
-public class InMemoryPriorityQueueServiceImpl implements QueueService {
-  private final Map<String, PriorityBlockingQueue<InternalMessage>> queues;
+public class InMemoryPriorityQueueServiceImpl implements PriorityQueueService {
+  private final Map<String, PriorityBlockingQueue<PriorityInternalMessage>> queues;
   private long visibilityTimeout;
 
   public InMemoryPriorityQueueServiceImpl() {
@@ -29,83 +27,58 @@ public class InMemoryPriorityQueueServiceImpl implements QueueService {
       e.printStackTrace();
     }
 
-    this.visibilityTimeout = Integer.parseInt(confInfo.getProperty("visibilityTimeout", "30"));
+    this.visibilityTimeout = Integer.parseInt(confInfo.getProperty("visibilityTimeout", "2"));
   }
 
   @Override
-  public void push(String queueUrl, String msgBody) {
-    push(queueUrl, msgBody, 0);
-  }
-
   public void push(String queueUrl, String msgBody, int priority) {
     queues.computeIfAbsent(queueUrl, k -> new PriorityBlockingQueue<>());
-
-    queues.get(queueUrl).add(new InternalMessage(msgBody, priority));
+    queues.get(queueUrl).add(new PriorityInternalMessage(msgBody, priority));
   }
 
   @Override
-  public Message pull(String queueUrl) {
-    PriorityBlockingQueue<InternalMessage> queue = queues.get(queueUrl);
+  public PriorityInternalMessage pull(String queueUrl) {
+    PriorityBlockingQueue<PriorityInternalMessage> queue = queues.get(queueUrl);
     if (queue == null) return null;
 
     long nowTime = now();
 
-    for (InternalMessage msg : queue) {
-      if (msg.isVisible(nowTime)) {
+    while (true) {
 
-        msg.receiptId = UUID.randomUUID().toString();
-        msg.attempts++;
-        msg.visibleFrom = nowTime + TimeUnit.SECONDS.toMillis(visibilityTimeout);
-
-        return new Message(msg.body, msg.receiptId);
+      PriorityInternalMessage msg = queue.peek();
+      if (msg == null) {
+        return null;
       }
-    }
 
-    return null;
+      if (!msg.isVisible(nowTime)) {
+        return null;
+      }
+
+      queue.poll();
+
+      msg.setAttempts(msg.getAttempts() + 1);
+      msg.setReceiptId(UUID.randomUUID().toString());
+      msg.setVisibleFrom(nowTime + TimeUnit.SECONDS.toMillis(visibilityTimeout));
+
+      queue.offer(msg);
+
+      return msg;
+    }
   }
 
   @Override
   public void delete(String queueUrl, String receiptId) {
-    PriorityBlockingQueue<InternalMessage> queue = queues.get(queueUrl);
+    PriorityBlockingQueue<PriorityInternalMessage> queue = queues.get(queueUrl);
     if (queue == null) return;
 
     long nowTime = now();
 
-    queue.removeIf(msg -> !msg.isVisible(nowTime) && receiptId.equals(msg.receiptId));
+    queue.removeIf(
+        msg ->
+            !msg.isVisible(nowTime) && receiptId.equals(msg.receiptId) && msg.getAttempts() >= 1);
   }
 
   long now() {
     return System.currentTimeMillis();
-  }
-
-  private static class InternalMessage implements Comparable<InternalMessage> {
-
-    String body;
-    String receiptId;
-    int priority;
-    long createdAt;
-    long visibleFrom;
-    int attempts;
-
-    InternalMessage(String body, int priority) {
-      this.body = body;
-      this.priority = priority;
-      this.createdAt = System.currentTimeMillis();
-      this.visibleFrom = 0;
-      this.attempts = 0;
-    }
-
-    boolean isVisible(long now) {
-      return now >= visibleFrom;
-    }
-
-    @Override
-    public int compareTo(InternalMessage other) {
-
-      if (this.priority != other.priority) {
-        return Integer.compare(other.priority, this.priority);
-      }
-      return Long.compare(this.createdAt, other.createdAt);
-    }
   }
 }

@@ -1,5 +1,6 @@
 package com.example;
 
+import com.example.httpClient.RedisHttpClient;
 import com.example.serviceImpl.RedisQueueServiceImpl;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.Map;
@@ -11,22 +12,23 @@ public class RadishTempMain {
     String queueName = "jsonQueueTest";
     ObjectMapper mapper = new ObjectMapper();
 
-    QueueService qs = new RedisQueueServiceImpl();
+    QueueService qs = new RedisQueueServiceImpl(new RedisHttpClient());
 
-    String json1 = "{ \"name\": \"John\", \"age\": 30 }";
-    String json2 = "{ \"name\": \"Alice\", \"age\": 25 }";
-    String json3 = "{ \"name\": \"Bob\", \"age\": 40,  \"school\": \"Saket\" }";
+    String json1 = "{ \"name\": \"John\", \"id\": \"123\" ,\"age\": 30 }";
+    String json2 = "{ \"name\": \"Alice\",  \"id\": \"12\" ,\"age\": 25 }";
+    String json3 = "{ \"name\": \"Bob\", \"id\": \"1234\" ,\"age\": 40,  \"school\": \"Saket\" }";
 
-    System.out.println("Pushing JSON messages...");
+    System.out.println("Pushing String messages...");
     qs.push(queueName, json1);
     qs.push(queueName, json2);
     qs.push(queueName, json3);
 
     System.out.println("Pulling messages...");
 
-    Message msg;
+    Thread.sleep(2000);
 
-    Thread.sleep(5000);
+    Message msg;
+    Map<String, Object> data;
 
     while ((msg = qs.pull(queueName)) != null) {
 
@@ -36,7 +38,7 @@ public class RadishTempMain {
 
         String innerJson = outer.get("result");
 
-        Map<String, Object> data = mapper.readValue(innerJson, Map.class);
+        data = mapper.readValue(innerJson, Map.class);
 
         System.out.println(data);
 

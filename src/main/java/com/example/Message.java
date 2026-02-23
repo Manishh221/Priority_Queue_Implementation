@@ -21,15 +21,40 @@ public class Message {
     this.receiptId = receiptId;
   }
 
+  public Message(int attempts, long visibleFrom, String receiptId, String msgBody) {
+    this.attempts = attempts;
+    this.visibleFrom = visibleFrom;
+    this.receiptId = receiptId;
+    this.msgBody = msgBody;
+  }
+
+  public Message() {}
+
+  public void setAttempts(int attempts) {
+    this.attempts = attempts;
+  }
+
+  public long getVisibleFrom() {
+    return visibleFrom;
+  }
+
+  public String getMsgBody() {
+    return msgBody;
+  }
+
+  public void setMsgBody(String msgBody) {
+    this.msgBody = msgBody;
+  }
+
   public String getReceiptId() {
     return this.receiptId;
   }
 
-  protected void setReceiptId(String receiptId) {
+  public void setReceiptId(String receiptId) {
     this.receiptId = receiptId;
   }
 
-  protected void setVisibleFrom(long visibleFrom) {
+  public void setVisibleFrom(long visibleFrom) {
     this.visibleFrom = visibleFrom;
   }
 
@@ -46,11 +71,16 @@ public class Message {
     return msgBody;
   }
 
-  protected int getAttempts() {
+  public int getAttempts() {
     return attempts;
   }
 
-  protected void incrementAttempts() {
+  public void incrementAttempts() {
     this.attempts++;
+  }
+
+  @Override
+  public String toString() {
+    return "Message{" + "msgBody='" + msgBody + '\'' + '}';
   }
 }
